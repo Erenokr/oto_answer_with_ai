@@ -72,3 +72,4 @@ macOS Notification + Dialog Overlay
 - **Cross-platform**: Python ile her platformda çalışır
 - **Low-latency**: Optimize JPEG + async processing ile 2-5s
 - **Privacy**: Ekran görüntüsü sadece anlık olarak API'ya gönderilir, saklanmaz
+# oto_answer_with_ai
