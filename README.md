@@ -1,76 +1,31 @@
 # ScreenAI
 
-AI destekli ekran asistanı. Hotkey'e bas, AI ekranı okusun, cevabı clipboard'a kopyalasın.
+A macOS desktop assistant written in Python. Press **Command + J** to capture the screen and ask Gemini to analyze it. The response appears in a notification and is copied to the clipboard.
 
-## Kurulum (macOS)
+**Privacy** — The screenshot is sent to Google Gemini for processing. Close windows containing private information before using the shortcut. Each answer replaces the current clipboard contents.
 
-```bash
-# 1. Kütüphaneleri kur
-chmod +x setup.sh && ./setup.sh
+## Setup on macOS
 
-# 2. API key'ini ayarla
-export GEMINI_API_KEY='...'
+From the repository root, create a Python environment and install the dependencies.
 
-# 3. Çalıştır
-python3 screenai.py
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m pip install google-generativeai
 ```
 
-## Kullanım
+The last command installs the Gemini client imported by `screenai.py`. It is missing from `requirements.txt`.
 
-1. `python3 screenai.py` ile başlat
-2. Herhangi bir ekranda **Cmd+J** bas
-3. AI ekranı analiz eder (2-5 saniye)
-4. Cevap clipboard'a kopyalanır + ekranda gösterilir
-5. **Cmd+V** ile yapıştır, gönder
+Set the `GEMINI_API_KEY` environment variable in your terminal session. Keep the key out of source control. The repository also includes a [setup script](setup.sh).
 
-## macOS İzinleri (İlk Kurulumda)
+## Using the assistant
 
-Sistem Ayarları → Gizlilik ve Güvenlik:
-- ✅ Erişilebilirlik → Terminal (hotkey için)
-- ✅ Ekran Kaydı → Terminal (screenshot için)
+1. Start the listener with `python3 screenai.py`.
+2. In **System Settings → Privacy & Security**, check that the terminal running the app has Accessibility permission for the shortcut and Screen Recording permission for capture.
+3. Display the content you want analyzed and press **Command + J**.
+4. Review the result before pasting it with **Command + V**.
 
-## Hotkey Değiştirme
+## Implementation
 
-`screenai.py` içinde:
-```python
-# macOS
-HOTKEY = {keyboard.Key.cmd, keyboard.KeyCode.from_char('j')}
-
-# Windows/Linux
-HOTKEY = {keyboard.Key.ctrl, keyboard.KeyCode.from_char('j')}
-```
-
-## Performans
-
-| Adım | Süre |
-|------|------|
-| Screenshot | ~0.1s |
-| Encode JPEG | ~0.1s |
-| Gemini API | ~2-4s |
-| **Toplam** | **~2-5s** |
-
-## Mimari
-
-```
-Hotkey (Cmd+J)
-    ↓
-mss → Screenshot (ultra hızlı)
-    ↓
-Pillow → JPEG compress (küçük boyut = hızlı upload)
-    ↓
-Gemini API → Analiz + Cevap
-    ↓
-pyperclip → Clipboard
-    ↓
-macOS Notification + Dialog Overlay
-```
-
-## Grad Projesi için Sunum Noktaları
-
-- **Accessibility Tool**: Görme engelliler için ekran içeriğini analiz eder
-- **Productivity Tool**: Hızlı bilgi erişimi, form doldurma yardımı
-- **Cross-platform**: Python ile her platformda çalışır
-- **Low-latency**: Optimize JPEG + async processing ile 2-5s
-- **Privacy**: Ekran görüntüsü sadece anlık olarak API'ya gönderilir, saklanmaz
-# oto_answer_with_ai
-# oto_answer_with_ai
+[screenai.py](screenai.py) uses `pynput` for keyboard events, `mss` and Pillow for screen capture, and `pyperclip` for the clipboard. The model is configured in the Python source. To change the shortcut, edit the `HOTKEY` set and restart the listener.
